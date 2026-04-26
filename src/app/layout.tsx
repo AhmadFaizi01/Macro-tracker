@@ -14,26 +14,22 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#7c3aed",
+  themeColor: "#D4AF37",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="obsidian">
       <body>
         <QueryProvider>
           <ThemeProvider>
             <TopNav />
-            <main
-              className="min-h-dvh"
-              style={{
-                paddingTop: "var(--nav-height-top)",
-                paddingBottom: "var(--nav-height-bottom)",
-              }}
-            >
-              <div className="max-w-3xl mx-auto px-4 py-6 md:py-8">{children}</div>
+            <main className="mobile-layout">
+              <div className="content-wrap">
+                {children}
+              </div>
             </main>
             <BottomNav />
             <ToastRegion />

@@ -1,15 +1,17 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+export type AppTheme = "obsidian" | "champagne" | "monochrome" | "midnight";
+
 interface SettingsState {
-  theme: "system" | "light" | "dark";
-  setTheme: (t: "system" | "light" | "dark") => void;
+  theme: AppTheme;
+  setTheme: (t: AppTheme) => void;
 }
 
 export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
-      theme: "system",
+      theme: "obsidian",
       setTheme: (theme) => set({ theme }),
     }),
     { name: "macrotrack-settings-ui" }

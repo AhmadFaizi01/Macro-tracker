@@ -1,56 +1,107 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
+import { Home, BookOpen, BarChart2, Target, Settings, Weight } from "lucide-react";
 
-const NAV_ITEMS = [
-  { href: "/", label: "Dashboard" },
-  { href: "/log", label: "Log" },
-  { href: "/library", label: "Library" },
-  { href: "/analytics", label: "Analytics" },
-  { href: "/goals", label: "Goals" },
-  { href: "/weight", label: "Weight" },
-  { href: "/more", label: "More" },
-  { href: "/settings", label: "Settings" },
+const NAV = [
+  { href: "/",          label: "Home",     icon: Home      },
+  { href: "/log",       label: "Log",      icon: BookOpen  },
+  { href: "/analytics", label: "Stats",    icon: BarChart2 },
+  { href: "/goals",     label: "Goals",    icon: Target    },
+  { href: "/weight",    label: "Weight",   icon: Weight    },
+  { href: "/settings",  label: "Settings", icon: Settings  },
 ];
 
 export function TopNav() {
   const pathname = usePathname();
-
   return (
-    <header
-      className="hidden md:flex fixed top-0 left-0 right-0 z-40 items-center gap-1 border-b border-[var(--border)] bg-[var(--bg-card)] px-4"
-      style={{ height: "var(--nav-height-top)" }}
+    <aside
+      className="hidden md:flex"
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        bottom: 0,
+        width: 220,
+        zIndex: 40,
+        flexDirection: "column",
+        background: "var(--bg-card)",
+        borderRight: "1px solid var(--border)",
+        padding: "0",
+        overflowY: "auto",
+      }}
     >
       {/* Logo */}
-      <Link href="/" className="flex items-center gap-2 mr-4 shrink-0">
-        <div className="w-6 h-6 rounded-[6px] bg-[var(--brand)] flex items-center justify-center">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <circle cx="7" cy="7" r="5" stroke="white" strokeWidth="1.5" />
-            <path d="M7 4v3l2 2" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
+      <div style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        padding: "24px 20px 20px",
+        borderBottom: "1px solid var(--border)",
+      }}>
+        <div style={{
+          width: 34,
+          height: 34,
+          borderRadius: 10,
+          background: "var(--accent)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexShrink: 0,
+        }}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="5.5" stroke="#0E0E10" strokeWidth="2"/>
+            <path d="M8 5v3.5l2.5 2.5" stroke="#0E0E10" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </div>
-        <span className="text-[14px] font-[500] text-[var(--text-primary)]">MacroTrack</span>
-      </Link>
+        <div>
+          <p style={{ fontSize: 15, fontWeight: 700, color: "var(--text-primary)", lineHeight: 1.2 }}>MacroTrack</p>
+          <p style={{ fontSize: 11, color: "var(--text-tertiary)", marginTop: 1 }}>Nutrition tracker</p>
+        </div>
+      </div>
 
-      {/* Nav links */}
-      {NAV_ITEMS.map(({ href, label }) => {
-        const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-        return (
-          <Link
-            key={href}
-            href={href}
-            className={cn(
-              "px-3 py-1.5 rounded-[var(--radius-sm)] text-[13px] font-[500] transition-colors",
-              active
-                ? "bg-[var(--brand-light)] text-[var(--brand)]"
-                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-            )}
-          >
-            {label}
-          </Link>
-        );
-      })}
-    </header>
+      {/* Nav items */}
+      <nav style={{ padding: "12px 10px", flex: 1 }}>
+        {NAV.map(({ href, label, icon: Icon }) => {
+          const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                padding: "10px 12px",
+                borderRadius: 10,
+                marginBottom: 2,
+                textDecoration: "none",
+                background: active ? "var(--accent-dim)" : "transparent",
+                color: active ? "var(--accent)" : "var(--text-secondary)",
+                transition: "background 0.15s, color 0.15s",
+                fontSize: 14,
+                fontWeight: active ? 600 : 400,
+              }}
+            >
+              <Icon
+                size={18}
+                strokeWidth={active ? 2.5 : 1.8}
+                style={{ flexShrink: 0 }}
+              />
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Bottom of sidebar */}
+      <div style={{
+        padding: "16px 20px",
+        borderTop: "1px solid var(--border)",
+      }}>
+        <p style={{ fontSize: 11, color: "var(--text-tertiary)" }}>MacroTrack v1.0</p>
+        <p style={{ fontSize: 11, color: "var(--text-tertiary)", marginTop: 2 }}>All data stored locally</p>
+      </div>
+    </aside>
   );
 }

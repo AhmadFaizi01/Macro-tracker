@@ -1,38 +1,54 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, BookOpen, Library, BarChart2, MoreHorizontal } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Home, BookOpen, BarChart2, MoreHorizontal } from "lucide-react";
 
-const NAV_ITEMS = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+const NAV = [
+  { href: "/", label: "Home", icon: Home },
   { href: "/log", label: "Log", icon: BookOpen },
-  { href: "/library", label: "Library", icon: Library },
-  { href: "/analytics", label: "Analytics", icon: BarChart2 },
+  { href: "/analytics", label: "Stats", icon: BarChart2 },
   { href: "/more", label: "More", icon: MoreHorizontal },
 ];
 
 export function BottomNav() {
   const pathname = usePathname();
-
   return (
     <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--bg-card)] border-t border-[var(--border)] flex items-center"
-      style={{ height: "var(--nav-height-bottom)" }}
+      style={{
+        position: "fixed",
+        bottom: 0,
+        left: 0,
+        right: 0,
+        zIndex: 40,
+        background: "rgba(13,13,23,0.92)",
+        backdropFilter: "blur(16px)",
+        borderTop: "1px solid var(--border)",
+        display: "flex",
+        height: "var(--nav-height-bottom)",
+        paddingBottom: "env(safe-area-inset-bottom, 0px)",
+      }}
     >
-      {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+      {NAV.map(({ href, label, icon: Icon }) => {
         const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
         return (
           <Link
             key={href}
             href={href}
-            className={cn(
-              "flex-1 flex flex-col items-center justify-center gap-0.5 py-2 transition-colors",
-              active ? "text-[var(--brand)]" : "text-[var(--text-tertiary)]"
-            )}
+            style={{
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 4,
+              textDecoration: "none",
+              color: active ? "var(--accent)" : "var(--text-tertiary)",
+              paddingBottom: 4,
+              transition: "color 0.15s",
+            }}
           >
-            <Icon size={20} strokeWidth={active ? 2 : 1.5} />
-            <span className="text-[10px] font-[500]">{label}</span>
+            <Icon size={22} strokeWidth={active ? 2.5 : 1.8} />
+            <span style={{ fontSize: 10, fontWeight: active ? 600 : 400, letterSpacing: 0.2 }}>{label}</span>
           </Link>
         );
       })}

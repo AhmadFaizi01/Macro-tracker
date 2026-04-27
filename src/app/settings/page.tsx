@@ -6,7 +6,7 @@ import { Check } from "lucide-react";
 const THEMES: { id: AppTheme; name: string; desc: string; bg: string; card: string; accent: string }[] = [
   { id:"obsidian",   name:"Obsidian",   desc:"Night · OLED · Premium",   bg:"#0E0E10", card:"#1A1A1D", accent:"#D4AF37" },
   { id:"champagne",  name:"Champagne",  desc:"Daytime · Apple-style",     bg:"#FAFAF7", card:"#FFFFFF",  accent:"#C6A85C" },
-  { id:"monochrome", name:"Monochrome", desc:"High contrast · Minimal",   bg:"#121212", card:"#1E1E1E",  accent:"#E0B84C" },
+  { id:"glass",      name:"Glass",      desc:"Liquid · Light · Frosted",    bg:"#E4E8F0", card:"#FFFFFF",  accent:"#007AFF" },
   { id:"midnight",   name:"Midnight",   desc:"Blue-tinted · Daily use",   bg:"#121417", card:"#1E2228",  accent:"#D6B25E" },
 ];
 

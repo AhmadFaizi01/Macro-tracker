@@ -1,5 +1,116 @@
 @import "tailwindcss";
 
+@keyframes goldSweep {
+  0%   { left: -100% }
+  100% { left: 200% }
+}
+@keyframes shimmer {
+  0%   { background-position: 200% 0 }
+  100% { background-position: -200% 0 }
+}
+
+/* ── Liquid glass ──────────────────────────────────────────
+   Technique from Apple iOS 26 / CSS-Tricks research:
+   - Low blur (3px) = transparent liquid, not frosted fog
+   - SVG feTurbulence via backdrop-filter for water distortion
+   - Inset shadows on ::after = wet physical edges
+   - ::before = moving light sheen across surface
+   ─────────────────────────────────────────────────────── */
+@keyframes liquidSheen {
+  0%       { transform: translateX(-180%) skewX(-18deg); opacity: 0; }
+  6%       { opacity: 1; }
+  94%      { opacity: 0.9; }
+  100%     { transform: translateX(400%) skewX(-18deg); opacity: 0; }
+}
+@keyframes liquidRipple {
+  0%, 100% { border-color: rgba(255,255,255,0.72); }
+  50%       { border-color: rgba(255,255,255,0.92); }
+}
+
+/* On non-glass themes .liquid-glass / .liquid-glass-sm fall back to normal card styles */
+.liquid-glass {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+.liquid-glass-sm {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+/* Glass theme: full liquid effect for explicit .liquid-glass usage */
+[data-theme="glass"] .liquid-glass {
+  backdrop-filter: url(#lg-turbulence) blur(3px) saturate(220%) brightness(1.06);
+  -webkit-backdrop-filter: blur(3px) saturate(220%) brightness(1.06);
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow:
+    0 10px 40px rgba(31, 38, 135, 0.20),
+    0 4px 16px rgba(0, 0, 0, 0.10),
+    inset 0 2px 0 rgba(255, 255, 255, 0.90),
+    inset 0 6px 28px rgba(255, 255, 255, 0.22);
+  animation: liquidRipple 6s ease-in-out infinite;
+}
+[data-theme="glass"] .liquid-glass::before {
+  content: '';
+  position: absolute;
+  top: -60%; left: -10%;
+  width: 40%; height: 220%;
+  background: linear-gradient(
+    108deg,
+    transparent 25%,
+    rgba(255,255,255,0.18) 42%,
+    rgba(255,255,255,0.38) 50%,
+    rgba(255,255,255,0.18) 58%,
+    transparent 75%
+  );
+  animation: liquidSheen 11s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  pointer-events: none;
+  z-index: 5;
+}
+[data-theme="glass"] .liquid-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset -10px -8px 0px -11px rgba(255, 255, 255, 1),
+    inset  0px  -9px 0px  -8px rgba(255, 255, 255, 0.95),
+    inset  8px   0px 0px -10px rgba(255, 255, 255, 0.6);
+  filter: blur(0.8px) brightness(115%);
+  opacity: 0.75;
+  pointer-events: none;
+  z-index: 4;
+}
+[data-theme="glass"] .liquid-glass-sm {
+  backdrop-filter: url(#lg-turbulence) blur(3px) saturate(200%) brightness(1.04);
+  -webkit-backdrop-filter: blur(3px) saturate(200%) brightness(1.04);
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.70) !important;
+  box-shadow:
+    0 6px 24px rgba(31, 38, 135, 0.16),
+    0 2px 8px rgba(0, 0, 0, 0.08),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    inset 0 4px 16px rgba(255, 255, 255, 0.18);
+}
+[data-theme="glass"] .liquid-glass-sm::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset -6px -5px 0px -8px rgba(255,255,255,1),
+    inset  0px -6px 0px -6px rgba(255,255,255,0.9);
+  filter: blur(0.5px) brightness(112%);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
 /* ═══════════════════════════════════════
    OBSIDIAN — Night/OLED, premium gold
    ═══════════════════════════════════════ */
@@ -49,16 +160,16 @@
    CHAMPAGNE — Clean daytime, Apple-style
    ═══════════════════════════════════════ */
 [data-theme="champagne"] {
-  --bg:           #FAFAF7;
+  --bg:           #EFEFEF;
   --bg-card:      #FFFFFF;
-  --bg-elevated:  #F2F0EB;
-  --bg-subtle:    #F5F3EE;
-  --border:       #E5E5E5;
-  --border-subtle:#EEEEEE;
+  --bg-elevated:  #E4E4E4;
+  --bg-subtle:    #EAEAEA;
+  --border:       #D0D0D0;
+  --border-subtle:#DCDCDC;
 
   --text-primary:   #111111;
-  --text-secondary: #6B6B6B;
-  --text-tertiary:  #AAAAAA;
+  --text-secondary: #555555;
+  --text-tertiary:  #999999;
 
   --accent:        #C6A85C;
   --accent-muted:  #B89040;
@@ -90,40 +201,43 @@
 }
 
 /* ═══════════════════════════════════════
-   MONOCHROME — Ultra-modern, high contrast
+   GLASS — Liquid glass, light surface
    ═══════════════════════════════════════ */
-[data-theme="monochrome"] {
-  --bg:           #121212;
-  --bg-card:      #1E1E1E;
-  --bg-elevated:  #2C2C2C;
-  --bg-subtle:    #242424;
-  --border:       #333333;
-  --border-subtle:#2A2A2A;
+[data-theme="glass"] {
+  --bg:           #E4E8F0;
+  --bg-card:      rgba(255, 255, 255, 0.38);
+  --bg-elevated:  rgba(255, 255, 255, 0.58);
+  --bg-subtle:    rgba(255, 255, 255, 0.22);
+  --border:       rgba(255, 255, 255, 0.72);
+  --border-subtle:rgba(255, 255, 255, 0.45);
 
-  --text-primary:   #FFFFFF;
-  --text-secondary: #888888;
-  --text-tertiary:  #555555;
+  --text-primary:   #111318;
+  --text-secondary: #52545C;
+  --text-tertiary:  #9A9CA8;
 
-  --accent:        #E0B84C;
-  --accent-muted:  #A8893A;
-  --accent-dim:    rgba(224,184,76,0.10);
-  --accent-glow:   rgba(224,184,76,0.2);
+  --accent:        #007AFF;
+  --accent-muted:  #0055CC;
+  --accent-dim:    rgba(0,122,255,0.10);
+  --accent-glow:   rgba(0,122,255,0.22);
 
-  --macro-calories: #E0B84C;
-  --macro-protein:  #D1D1D1;
-  --macro-carbs:    #B89040;
-  --macro-fat:      #888888;
-  --macro-fiber:    #A0A0A0;
-  --macro-sugar:    #B07070;
-  --macro-sodium:   #666666;
+  --macro-calories: #FF6B35;
+  --macro-protein:  #007AFF;
+  --macro-carbs:    #AF52DE;
+  --macro-fat:      #FF9500;
+  --macro-fiber:    #34C759;
+  --macro-sugar:    #FF2D55;
+  --macro-sodium:   #8E8E93;
 
-  --blue-400: #888888;
-  --teal-400: #A0A0A0;
-  --coral-400: #B07070;
-  --coral-600: #8B4040;
-  --amber-400: #E0B84C;
-  --success: #A0A0A0;
-  --danger:  #B07070;
+  --blue-400:  #007AFF;
+  --teal-400:  #30D158;
+  --coral-400: #FF6B35;
+  --coral-600: #CC3300;
+  --amber-400: #FF9500;
+  --success:   #34C759;
+  --danger:    #FF3B30;
+
+  --card-filter: blur(24px) saturate(200%) brightness(1.05);
+  --card-shadow: 0 8px 32px rgba(0,0,0,0.09), inset 0 1px 0 rgba(255,255,255,0.90), 0 1px 0 rgba(0,0,0,0.04);
 
   --radius-sm:   10px;
   --radius-card: 16px;
@@ -131,6 +245,105 @@
   --nav-height-top:    52px;
   --nav-height-bottom: 72px;
   --sidebar-width: 220px;
+}
+
+/* Vivid colour blobs — glass refracts these for the liquid look */
+[data-theme="glass"] body {
+  background:
+    radial-gradient(ellipse 65% 55% at 15%  8%,  rgba(80, 160, 255, 0.55) 0%, transparent 58%),
+    radial-gradient(ellipse 55% 65% at 85%  88%, rgba(160,  80, 255, 0.40) 0%, transparent 58%),
+    radial-gradient(ellipse 50% 45% at 60%  45%, rgba(60,  200, 160, 0.30) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 35% at 30%  70%, rgba(255, 160,  80, 0.22) 0%, transparent 50%),
+    #DCE4FF;
+  min-height: 100dvh;
+}
+
+/* Liquid glass treatment for every .card in glass theme */
+[data-theme="glass"] .card {
+  backdrop-filter: url(#lg-turbulence) blur(3px) saturate(220%) brightness(1.06);
+  -webkit-backdrop-filter: blur(3px) saturate(220%) brightness(1.06);
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow:
+    0 10px 40px rgba(31, 38, 135, 0.20),
+    0 4px 16px rgba(0, 0, 0, 0.10),
+    inset 0 2px 0 rgba(255, 255, 255, 0.90),
+    inset 0 6px 28px rgba(255, 255, 255, 0.22);
+  animation: liquidRipple 6s ease-in-out infinite;
+}
+
+/* Animated water sheen replaces the static top-line */
+[data-theme="glass"] .card::before {
+  top: -60%; left: -10%; right: auto;
+  width: 40%; height: 220%;
+  background: linear-gradient(
+    108deg,
+    transparent 25%,
+    rgba(255,255,255,0.18) 42%,
+    rgba(255,255,255,0.38) 50%,
+    rgba(255,255,255,0.18) 58%,
+    transparent 75%
+  );
+  animation: liquidSheen 11s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  z-index: 5;
+}
+
+/* Wet physical edges */
+[data-theme="glass"] .card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset -10px -8px 0px -11px rgba(255, 255, 255, 1),
+    inset  0px  -9px 0px  -8px rgba(255, 255, 255, 0.95),
+    inset  8px   0px 0px -10px rgba(255, 255, 255, 0.6);
+  filter: blur(0.8px) brightness(115%);
+  opacity: 0.75;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Gold sweep animation doesn't belong on glass */
+[data-theme="glass"] .card-sweep::after { display: none; }
+
+/* Lighter glass for inner elevated surfaces */
+[data-theme="glass"] .card-sm {
+  backdrop-filter: url(#lg-turbulence) blur(3px) saturate(200%) brightness(1.04);
+  -webkit-backdrop-filter: blur(3px) saturate(200%) brightness(1.04);
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.70) !important;
+  box-shadow:
+    0 6px 24px rgba(31, 38, 135, 0.16),
+    0 2px 8px rgba(0, 0, 0, 0.08),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    inset 0 4px 16px rgba(255, 255, 255, 0.18);
+}
+
+/* Bottom sheet — heavier frosted glass for large overlay panel */
+[data-theme="glass"] .sheet {
+  backdrop-filter: blur(24px) saturate(180%) brightness(1.04);
+  -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(1.04);
+  background: rgba(255, 255, 255, 0.82);
+  border-top: 1px solid rgba(255, 255, 255, 0.90);
+}
+
+/* Glass inputs */
+[data-theme="glass"] .input {
+  background: rgba(255, 255, 255, 0.50);
+  border-color: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(4px);
+}
+
+/* Transparent progress track */
+[data-theme="glass"] .progress-track {
+  background: rgba(255, 255, 255, 0.30);
+}
+
+/* Blue accent button — white text + glow */
+[data-theme="glass"] .btn-primary {
+  color: #FFFFFF;
+  box-shadow: 0 4px 16px rgba(0, 122, 255, 0.35);
 }
 
 /* ═══════════════════════════════════════
@@ -189,7 +402,7 @@ html {
 body {
   background: var(--bg);
   color: var(--text-primary);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans, 'Outfit'), -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 400;
   line-height: 1.6;
   margin: 0;
@@ -201,6 +414,30 @@ h1 { font-size: 24px; font-weight: 600; line-height: 1.2; margin: 0; letter-spac
 h2 { font-size: 18px; font-weight: 600; line-height: 1.3; margin: 0; letter-spacing: -0.3px; }
 h3 { font-size: 15px; font-weight: 500; line-height: 1.4; margin: 0; }
 p  { margin: 0; }
+
+.num { font-family: var(--font-serif, 'Cormorant Garamond'), serif; font-weight: 400; }
+.lbl { font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-tertiary); font-weight: 700; }
+
+.card { position: relative; overflow: hidden; }
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.card-sweep::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(212,175,55,0.05), transparent);
+  animation: goldSweep 4s ease-in-out infinite;
+  pointer-events: none;
+}
 
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -215,6 +452,9 @@ p  { margin: 0; }
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   padding: 16px;
+  backdrop-filter: var(--card-filter, none);
+  -webkit-backdrop-filter: var(--card-filter, none);
+  box-shadow: var(--card-shadow, none);
 }
 
 .card-sm {
@@ -319,6 +559,26 @@ p  { margin: 0; }
 }
 .btn-ghost:hover { background: var(--bg-elevated); color: var(--text-primary); }
 
+/* ─── Page-level background (home page) ─── */
+.page-bg-glass {
+  margin: -24px -16px;
+  padding: 24px 16px;
+  min-height: calc(100dvh - var(--nav-height-top) - var(--nav-height-bottom));
+  /* Vivid blobs = more refraction colour visible through the glass */
+  background:
+    radial-gradient(ellipse 65% 55% at 15%  8%,  rgba(80, 160, 255, 0.55) 0%, transparent 58%),
+    radial-gradient(ellipse 55% 65% at 85%  88%, rgba(160,  80, 255, 0.40) 0%, transparent 58%),
+    radial-gradient(ellipse 50% 45% at 60%  45%, rgba(60,  200, 160, 0.30) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 35% at 30%  70%, rgba(255, 160,  80, 0.22) 0%, transparent 50%),
+    #DCE4FF;
+}
+@media (min-width: 768px) {
+  .page-bg-glass {
+    margin: -40px -40px;
+    padding: 40px 40px;
+  }
+}
+
 /* ─── Desktop layout utilities ─── */
 .mobile-layout {
   padding-bottom: var(--nav-height-bottom);
@@ -327,6 +587,24 @@ p  { margin: 0; }
 
 .content-wrap {
   padding: 24px 16px;
+}
+
+.desktop-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.meals-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stats-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 @media (min-width: 768px) {
@@ -343,7 +621,7 @@ p  { margin: 0; }
   .desktop-grid {
     display: grid;
     grid-template-columns: 380px 1fr;
-    gap: 20px;
+    gap: 24px;
     align-items: start;
   }
 
@@ -356,6 +634,7 @@ p  { margin: 0; }
   .stats-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px;
+    gap: 20px;
+    align-items: start;
   }
 }
